@@ -1,6 +1,6 @@
 <?php
 session_start();
-if (!isset($_SESSION['status']) || $_SESSION['role'] != 'admin') {
+if (!isset($_SESSION['status']) || !in_array($_SESSION['role'], ['admin', 'petugas'])) {
     header("location: ../auth/login.php?pesan=belum_login");
     exit;
 }
@@ -37,6 +37,7 @@ $data = mysqli_fetch_assoc($query);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Struk Bukti Peminjaman - #<?php echo $data['id_peminjaman']; ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         body {
             background-color: #f2f2f2;
@@ -74,12 +75,12 @@ $data = mysqli_fetch_assoc($query);
                 max-width: 100%;
             }
             .no-print {
-                display: none;
+                display: none !important;
             }
         }
     </style>
 </head>
-<body>
+<body onload="window.print()">
 
 <div class="receipt-card">
     <div class="receipt-header">
@@ -95,11 +96,11 @@ $data = mysqli_fetch_assoc($query);
             </tr>
             <tr>
                 <td class="text-muted">Tanggal Pengajuan</td>
-                <td class="text-end"><?php echo $data['tgl_pengajuan']; ?></td>
+                <td class="text-end"><?php echo htmlspecialchars($data['tgl_pengajuan']); ?></td>
             </tr>
             <tr>
                 <td class="text-muted">Status</td>
-                <td class="text-end text-uppercase fw-bold text-success"><?php echo $data['status']; ?></td>
+                <td class="text-end text-uppercase fw-bold text-success"><?php echo htmlspecialchars($data['status']); ?></td>
             </tr>
         </table>
     </div>
@@ -111,11 +112,11 @@ $data = mysqli_fetch_assoc($query);
         <table class="w-100 small">
             <tr>
                 <td class="text-muted">Nama Lengkap</td>
-                <td class="text-end fw-bold"><?php echo $data['nama_peminjam']; ?></td>
+                <td class="text-end fw-bold"><?php echo htmlspecialchars($data['nama_peminjam']); ?></td>
             </tr>
             <tr>
                 <td class="text-muted">Username / NIS</td>
-                <td class="text-end"><?php echo $data['username']; ?></td>
+                <td class="text-end"><?php echo htmlspecialchars($data['username']); ?></td>
             </tr>
         </table>
     </div>
@@ -127,30 +128,30 @@ $data = mysqli_fetch_assoc($query);
         <table class="w-100 small">
             <tr>
                 <td class="text-muted">Kode / Barcode</td>
-                <td class="text-end"><code><?php echo $data['kode_barang']; ?></code></td>
+                <td class="text-end"><code><?php echo htmlspecialchars($data['kode_barang']); ?></code></td>
             </tr>
             <tr>
                 <td class="text-muted">Nama Barang</td>
-                <td class="text-end fw-bold"><?php echo $data['nama_barang']; ?></td>
+                <td class="text-end fw-bold"><?php echo htmlspecialchars($data['nama_barang']); ?></td>
             </tr>
             <tr>
                 <td class="text-muted">Kategori</td>
-                <td class="text-end"><?php echo $data['nama_kategori']; ?></td>
+                <td class="text-end"><?php echo htmlspecialchars($data['nama_kategori']); ?></td>
             </tr>
             <tr>
                 <td class="text-muted">Jumlah Dipinjam</td>
-                <td class="text-end fw-bold"><?php echo $data['jumlah']; ?> Unit</td>
+                <td class="text-end fw-bold"><?php echo (int)$data['jumlah']; ?> Unit</td>
             </tr>
             <tr>
                 <td class="text-muted">Rencana Kembali</td>
-                <td class="text-end text-danger fw-bold"><?php echo $data['tgl_kembali_rencana']; ?></td>
+                <td class="text-end text-danger fw-bold"><?php echo htmlspecialchars($data['tgl_kembali_rencana']); ?></td>
             </tr>
         </table>
     </div>
 
     <?php if (!empty($data['catatan'])) { ?>
         <div class="p-2 bg-light rounded small mb-3">
-            <strong>Catatan:</strong> <?php echo $data['catatan']; ?>
+            <strong>Catatan:</strong> <?php echo htmlspecialchars($data['catatan']); ?>
         </div>
     <?php } ?>
 
@@ -159,10 +160,12 @@ $data = mysqli_fetch_assoc($query);
         <p class="text-muted mb-3" style="font-size: 0.75rem;"><?php echo date('d-m-Y H:i:s'); ?></p>
         
         <div class="no-print mt-3">
-            <button onclick="window.print()" class="btn btn-sm text-white px-4 fw-bold" style="background-color: #800000;">
-                <i class="bi bi-printer me-1"></i> Cetak Struk
+            <button type="button" onclick="window.print()" class="btn btn-sm text-white px-4 fw-bold" style="background-color: #800000;">
+                <i class="bi bi-printer me-1"></i> Cetak Ulang
             </button>
-            <a href="dashboard.php" class="btn btn-sm btn-outline-secondary px-3 ms-1">Kembali</a>
+            <a href="dashboard.php" class="btn btn-sm btn-outline-secondary px-3 ms-1">
+                Kembali
+            </a>
         </div>
     </div>
 </div>
